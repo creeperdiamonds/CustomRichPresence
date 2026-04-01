@@ -4,7 +4,7 @@ from tkinter import messagebox
 from PIL import ImageTk, Image as Image
 from Resources.AppResourceManager import AppResourceManager
 from TkinterCustomButton import TkinterCustomButton
-from pypresence import Presence
+from pypresence.presence import Presence
 from packaging import version
 from threading import Thread
 from pathlib import Path
@@ -17,10 +17,10 @@ import os
 import sys
 import platform
 if platform.system() != "Linux":
-    import pystray
+    import pystray  # type: ignore
 if platform.system() == "Darwin":
     from AppleMusicManager import AppleMusicManager
-    from Cocoa import NSApp
+    from Cocoa import NSApp  # type: ignore
 
 
 class Main(tkinter.Tk):
@@ -48,13 +48,13 @@ class Main(tkinter.Tk):
         # Paths which we need for Windows to access the files
         if platform.system() != "Darwin":
             if platform.system() == "Windows":
-                self.settings_path = os.path.join(os.environ.get("APPDATA"), "CustomRichPresence")
+                self.settings_path = os.path.join(os.environ.get("APPDATA", ""), "CustomRichPresence")
             else:
                 self.settings_path = os.path.join(Path.home(), ".customrichpresence")
 
         # Save relative path, so the files can be accessed
         if getattr(sys, 'frozen', False):
-            self.base_dir = sys._MEIPASS
+            self.base_dir = getattr(sys, '_MEIPASS', os.path.dirname(__file__))
         else:
             self.base_dir = os.path.dirname(__file__)
 
@@ -94,7 +94,7 @@ class Main(tkinter.Tk):
         client_id_label = Label(self, text=self.app_resource_manager.get_string("client_id"), width=label_width, anchor=W)
         client_id_label.pack()
         self.clientId_sv = StringVar()
-        self.clientId_sv.trace("w", lambda name, index, mode, sv=self.clientId_sv: self.clientId_entry_changed(sv))
+        self.clientId_sv.trace_add("write", lambda name, index, mode, sv=self.clientId_sv: self.clientId_entry_changed(sv))
         client_id_entry = Entry(self, textvariable=self.clientId_sv, highlightthickness=3, bd=0, width=entry_width)
         client_id_entry.pack(pady=(0, 10))
 
@@ -108,7 +108,7 @@ class Main(tkinter.Tk):
         details_label = Label(self, text=self.app_resource_manager.get_string("details"), width=label_width, anchor=W)
         details_label.pack()
         self.details_sv = StringVar()
-        self.details_sv.trace("w", lambda name, index, mode, sv=self.details_sv: self.details_entry_changed(sv))
+        self.details_sv.trace_add("write", lambda name, index, mode, sv=self.details_sv: self.details_entry_changed(sv))
         details_entry = Entry(self, textvariable=self.details_sv, highlightthickness=3, bd=0, width=entry_width)
         details_entry.pack(pady=(0, 10))
 
@@ -116,7 +116,7 @@ class Main(tkinter.Tk):
         state_label = Label(self, text=self.app_resource_manager.get_string("state"), width=label_width, anchor=W)
         state_label.pack()
         self.state_sv = StringVar()
-        self.state_sv.trace("w", lambda name, index, mode, sv=self.state_sv: self.state_entry_changed(sv))
+        self.state_sv.trace_add("write", lambda name, index, mode, sv=self.state_sv: self.state_entry_changed(sv))
         state_entry = Entry(self, textvariable=self.state_sv, highlightthickness=3, bd=0, width=entry_width)
         state_entry.pack(pady=(0, 10))
 
@@ -124,25 +124,25 @@ class Main(tkinter.Tk):
         buttons_label = Label(self, text=self.app_resource_manager.get_string("buttons"), width=label_width, anchor=W)
         buttons_label.pack()
         button1text_sv = StringVar()
-        button1text_sv.trace("w", lambda name, index, mode, sv=button1text_sv: self.button_entry_changed(sv, 0))
+        button1text_sv.trace_add("write", lambda name, index, mode, sv=button1text_sv: self.button_entry_changed(sv, 0))
         button1text_entry = Entry(self, textvariable=button1text_sv, highlightthickness=3, bd=0, width=entry_width)
         button1text_entry.insert(0, self.app_resource_manager.get_string("text_1"))
         button1text_entry.bind("<FocusIn>", lambda event: button1text_entry.delete(0, "end") if button1text_sv.get() == self.app_resource_manager.get_string("text_1") else None)
         button1text_entry.pack(pady=2.5)
         button1link_sv = StringVar()
-        button1link_sv.trace("w", lambda name, index, mode, sv=button1link_sv: self.button_entry_changed(sv, 1))
+        button1link_sv.trace_add("write", lambda name, index, mode, sv=button1link_sv: self.button_entry_changed(sv, 1))
         button1link_entry = Entry(self, textvariable=button1link_sv, highlightthickness=3, bd=0, width=entry_width)
         button1link_entry.insert(0, self.app_resource_manager.get_string("link_1"))
         button1link_entry.bind("<FocusIn>", lambda event: button1link_entry.delete(0, "end") if button1link_sv.get() == self.app_resource_manager.get_string("link_1") else None)
         button1link_entry.pack(pady=2.5)
         button2text_sv = StringVar()
-        button2text_sv.trace("w", lambda name, index, mode, sv=button2text_sv: self.button_entry_changed(sv, 2))
+        button2text_sv.trace_add("write", lambda name, index, mode, sv=button2text_sv: self.button_entry_changed(sv, 2))
         button2text_entry = Entry(self, textvariable=button2text_sv, highlightthickness=3, bd=0, width=entry_width)
         button2text_entry.insert(0, self.app_resource_manager.get_string("text_2"))
         button2text_entry.bind("<FocusIn>", lambda event: button2text_entry.delete(0, "end") if button2text_sv.get() == self.app_resource_manager.get_string("text_2") else None)
         button2text_entry.pack(pady=2.5)
         button2link_sv = StringVar()
-        button2link_sv.trace("w", lambda name, index, mode, sv=button2link_sv: self.button_entry_changed(sv, 3))
+        button2link_sv.trace_add("write", lambda name, index, mode, sv=button2link_sv: self.button_entry_changed(sv, 3))
         button2link_entry = Entry(self, textvariable=button2link_sv, highlightthickness=3, bd=0, width=entry_width)
         button2link_entry.insert(0, self.app_resource_manager.get_string("link_2"))
         button2link_entry.bind("<FocusIn>", lambda event: button2link_entry.delete(0, "end") if button2link_sv.get() == self.app_resource_manager.get_string("link_2") else None)
@@ -154,7 +154,7 @@ class Main(tkinter.Tk):
         self.manage_images_button = TkinterCustomButton(master=self, text=self.app_resource_manager.get_string("manage_images"), command=self.manage_images, height=35, width=button_width, corner_radius=0 if platform.system() == "Windows" else 10)
         self.manage_images_button.pack(pady=(0, 7.5))
         image_sv = StringVar()
-        image_sv.trace("w", lambda name, index, mode, sv=image_sv: self.image_entry_changed(sv))
+        image_sv.trace_add("write", lambda name, index, mode, sv=image_sv: self.image_entry_changed(sv))
         image_entry = Entry(self, textvariable=image_sv, highlightthickness=3, bd=0, width=entry_width)
         image_entry.insert(0, self.app_resource_manager.get_string("image_name"))
         image_entry.bind("<FocusIn>", lambda event: image_entry.delete(0, "end") if image_entry.get() == self.app_resource_manager.get_string("image_name") else None)
@@ -203,6 +203,7 @@ class Main(tkinter.Tk):
         update_thread.start()
 
         # Make sure that the window stays open
+        self.after(100, self.focus_force)
         self.mainloop()
 
     # Apple Music checkbox gets toggled
@@ -455,7 +456,10 @@ class Main(tkinter.Tk):
             if type(slave) is Label:
                 slave.config(bg=primary_color, fg=secondary_color)
             elif type(slave) is Entry:
-                slave.config(bg=primary_color, fg=secondary_color, highlightbackground=secondary_color, insertbackground=secondary_color, disabledbackground=secondary_color, highlightcolor=tertiary_color if platform.system() == "Linux" else None)
+                config = dict(bg=primary_color, fg=secondary_color, highlightbackground=secondary_color, insertbackground=secondary_color, disabledbackground=secondary_color)
+                if platform.system() == "Linux":
+                    config["highlightcolor"] = tertiary_color
+                slave.config(**config)
             elif type(slave) is TkinterCustomButton:
                 slave.configure_color(bg_color=primary_color, fg_color=quaternary_color if self.use_apple_music else secondary_color, text_color=primary_color, hover_color=tertiary_color)
 

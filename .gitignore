@@ -114,3 +114,11 @@ dmypy.json
 .pyre/
 **/.DS_Store
 src/files/settings.dat
+
+# Other files to ignore
+*.log
+*.tmp
+*.bak
+*.swp
+.claude/
+.vscode/
